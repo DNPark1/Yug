@@ -117,29 +117,11 @@ function render(zoom = true) {
   const cities = r ? CITIES[r.id] : Object.values(CITIES).flat();
   const city = cities.find((city) => city.name === citySelect.value);
   const center = city && new maplibregl.LngLat(city.lng, city.lat);
-  const parks = OOPT.filter(
-    (p) =>
-      !r || p.region.includes(r.name) ||
-      (r.id === "adygea" && p.region.includes("Адыгея")),
-  ).map((p) => ({ ...p, type: "park" }));
-  const candidates = [
-    ...PLACES.filter((p) => !r || p.region === r.id),
-    ...parks,
-    ...OSM_PLACES.filter((p) => !r || p.region === r.id),
-  ];
-  const regional = candidates.filter(
-    (p) => Number.isFinite(p.lat) && Number.isFinite(p.lng),
-  );
-  const nearby = regional.filter(
-    (p) =>
-      !center ||
-      center.distanceTo(new maplibregl.LngLat(p.lng, p.lat)) <=
-        CITY_RADIUS_METERS,
-  );
+  const {regional, nearby, pending, audit} = territoryData(r, center);
+  renderAssessment(r, city, nearby, audit);
   const active = new Set(
     [...document.querySelectorAll("#layers input:checked")].map((x) => x.value),
   );
-  showSettlement(r, city, nearby);
   const visible = nearby.filter((p) => active.has(p.type));
   el("mapname").textContent = city?.name || r?.name || "Все регионы";
   el("count").textContent =
@@ -163,8 +145,8 @@ function render(zoom = true) {
       ? "Все доступные слои скрыты."
       : "В подборке нет точек в этой зоне.";
   if (!city) {
-    for (const place of candidates.filter(
-      (p) => (!Number.isFinite(p.lat) || !Number.isFinite(p.lng)) && active.has(p.type),
+    for (const place of pending.filter(
+      (p) => active.has(p.type),
     )) {
       const pending = document.createElement("p");
       pending.className = "note";

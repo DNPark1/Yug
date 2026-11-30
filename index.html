@@ -14,7 +14,7 @@
         <a class="brand" href="#atlas"><b class="logo">◩</b> Юглокус</a
         ><span class="strap">Туристический атлас</span>
         <nav>
-          <a href="#atlas">Карта</a><a href="#analysis">Анализ проекта</a>
+          <a href="#atlas">Карта</a><a href="#assessment">Анализ проекта</a>
         </nav>
       </div>
     </header>
@@ -33,7 +33,8 @@
             ><select id="region"></select
             ><label for="city">Населённый пункт</label
             ><select id="city"></select
-            ><small>При выборе населённого пункта — радиус 25 км от центра.</small>
+            ><small>При выборе населённого пункта — радиус 10 км от центра.</small>
+            <a class="analysis-link" href="#assessment">Анализ проекта ↓</a>
             <hr />
             <h3>Слои карты</h3>
             <div id="layers"></div>
@@ -63,22 +64,18 @@
           </div>
         </div>
       </section>
-      <article id="settlement" hidden aria-labelledby="settlement-title">
-        <div class="over">СПРАВКА О НАСЕЛЁННОМ ПУНКТЕ</div>
-        <h2 id="settlement-title"></h2>
-        <p id="settlement-about"></p>
-        <div class="profile-grid">
-          <section><h3>Дороги и подъезд</h3><div id="settlement-road"></div></section>
-          <section><h3>Среда и инфраструктура</h3><div id="settlement-environment"></div></section>
-          <section><h3>Турпоток</h3><div id="settlement-tourism"></div></section>
-          <section><h3>Что проверить для проекта</h3><div id="settlement-project"></div></section>
-        </div>
-        <details id="settlement-detail">
-          <summary>Покрытие улиц, парковки и сервисы в радиусе 1 км</summary>
-          <p>Выборка вокруг центра по отметкам участников OpenStreetMap. Числа показывают участки улиц и отмеченные объекты. Полнота карты различается.</p>
-          <button type="button" class="reset" id="settlement-load"></button>
-          <div id="settlement-observations" role="status"></div>
-        </details>
+      <article id="assessment">
+        <div class="over">АНАЛИЗ ТЕРРИТОРИЙ</div>
+        <h2>Перспективность территории</h2>
+        <p id="assessment-name"></p>
+        <div id="assessment-result"></div>
+        <details><summary>Как рассчитывается оценка</summary><p id="method">Учебный индекс показывает обеспеченность туристической инфраструктурой по каталогу. До 60 баллов даёт число объектов размещения (отели и базы, по 3 балла за объект), до 40 — разнообразие (по ⅓ от 40 за каждый представленный тип: отели, базы отдыха, термальные источники). Сумма округляется. Пороги и веса условны. При отсутствии таких объектов данных для оценки недостаточно. Индекс не учитывает доходность, сезонность и спрос. Охраняемые территории приведены отдельно для проверки ограничений.</p></details>
+        <details><summary>Качество данных</summary><p id="audit"></p><p id="issues"></p></details>
+        <h3>Сравнение территорий</h3>
+        <p>Выберите регион или населённый пункт в <a href="#atlas">фильтрах карты</a> и добавьте его в таблицу. Для сравнения выберите следующую территорию того же масштаба.</p>
+        <div class="actions"><button class="reset" id="pin">Добавить в сравнение</button><button class="reset" id="report">Скачать отчёт HTML</button></div>
+        <small id="pin-note" role="status"></small>
+        <div id="comparison"></div>
       </article>
       <section class="below" id="analysis">
         <article>
@@ -125,8 +122,7 @@
     <script src="js/recreation.js"></script>
     <script src="js/boundaries.js"></script>
     <script src="js/map.js"></script>
-    <script src="js/settlement-data.js"></script>
-    <script src="js/settlement.js"></script>
+    <script src="js/assessment.js"></script>
     <script src="js/app.js"></script>
   </body>
 </html>

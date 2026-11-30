@@ -2,7 +2,7 @@
 // Локальная карта открывается сразу, подробный стиль Liberty загружается из OpenFreeMap.
 const DETAIL_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 let detailedMap = false;
-const CITY_RADIUS_METERS = 25000;
+const CITY_RADIUS_METERS = 10000;
 const emptyArea = { type: "FeatureCollection", features: [] };
 let selectedArea = emptyArea;
 const placeMarkers = [];
