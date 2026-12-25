@@ -2,6 +2,7 @@
 const REGIONS = [
   {
     id: "krasnodar",
+    center: "Краснодар",
     name: "Краснодарский край",
     short: "Краснодарский",
     lat: 45.35,
@@ -38,6 +39,7 @@ const REGIONS = [
   },
   {
     id: "crimea",
+    center: "Симферополь",
     name: "Республика Крым",
     short: "Крым",
     lat: 45.3,
@@ -74,6 +76,7 @@ const REGIONS = [
   },
   {
     id: "astrakhan",
+    center: "Астрахань",
     name: "Астраханская область",
     short: "Астрахань",
     lat: 46.8,
@@ -102,6 +105,7 @@ const REGIONS = [
   },
   {
     id: "rostov",
+    center: "Ростов-на-Дону",
     name: "Ростовская область",
     short: "Ростов",
     lat: 47.6,
@@ -122,6 +126,7 @@ const REGIONS = [
   },
   {
     id: "volgograd",
+    center: "Волгоград",
     name: "Волгоградская область",
     short: "Волгоград",
     lat: 49.6,
@@ -150,6 +155,7 @@ const REGIONS = [
   },
   {
     id: "adygea",
+    center: "Майкоп",
     name: "Республика Адыгея",
     short: "Адыгея",
     lat: 44.75,
@@ -178,6 +184,7 @@ const REGIONS = [
   },
   {
     id: "sevastopol",
+    center: "Севастополь",
     name: "Севастополь",
     short: "Севастополь",
     lat: 44.6,
@@ -206,6 +213,7 @@ const REGIONS = [
   },
   {
     id: "kalmykia",
+    center: "Элиста",
     name: "Республика Калмыкия",
     short: "Калмыкия",
     lat: 46.3,

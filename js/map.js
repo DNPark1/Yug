@@ -2,15 +2,18 @@
 // Локальная карта открывается сразу, подробный стиль Liberty загружается из OpenFreeMap.
 const DETAIL_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 let detailedMap = false;
-const CITY_RADIUS_METERS = 10000;
+function searchRadiusMeters() {
+  return Number(document.querySelector("#radius input:checked").value) * 1000;
+}
 const emptyArea = { type: "FeatureCollection", features: [] };
 let selectedArea = emptyArea;
+let selectedCenter = null;
 const placeMarkers = [];
 const labelMarkers = [];
 let openPopup;
 
 function highwayLayers() {
-  const colors = ["#d6a650", "#ffda75"];
+  const colors = ["#e6c692", "#fff3c9"];
   return colors.map((color, index) => ({
     id: index === 0 ? "highway-edge" : "highway",
     type: "line",
@@ -31,6 +34,18 @@ function highwayLayers() {
       ],
     },
   }));
+}
+
+// Показываем также парки, которые пересекают окружность поиска.
+function filterRecreation(instance) {
+  for (const layer of recreationLayers(detailedMap)) {
+    if (!instance.getLayer(layer.id)) continue;
+    const filter = layer.filter || ["all"];
+    if (selectedCenter) {
+      filter.push(["<=", ["distance", selectedCenter], searchRadiusMeters()]);
+    }
+    instance.setFilter(layer.id, filter.length > 1 ? filter : null);
+  }
 }
 
 // Контуры строятся по площадной геометрии парков, садов и рекреационных зон.
@@ -90,13 +105,13 @@ function createMap() {
       {
         id: "water",
         type: "background",
-        paint: { "background-color": "#a1cefa" },
+        paint: { "background-color": "#b2dcf5" },
       },
       {
         id: "land",
         type: "fill",
         source: "land",
-        paint: { "fill-color": "#f6f4ed", "fill-outline-color": "#e1e3d5" },
+        paint: { "fill-color": "#f7f7f2", "fill-outline-color": "#e1e3d5" },
       },
       {
         id: "urban",
@@ -109,13 +124,13 @@ function createMap() {
         source: "green",
         type: "fill",
         filter: ["==", ["geometry-type"], "Polygon"],
-        paint: { "fill-color": "#c7e5b9", "fill-antialias": false },
+        paint: { "fill-color": "#c9e6cd", "fill-antialias": false },
       },
       {
         id: "lakes",
         type: "fill",
         source: "lakes",
-        paint: { "fill-color": "#a1cefa" },
+        paint: { "fill-color": "#b2dcf5" },
       },
       {
         id: "rivers",
@@ -152,7 +167,7 @@ function createMap() {
         type: "line",
         source: "regions",
         paint: {
-          "line-color": "#687d78",
+          "line-color": "#8f91a5",
           "line-width": 1.2,
           "line-opacity": 0.7,
         },
@@ -244,6 +259,7 @@ function createMap() {
   toggle.onchange = updateRecreation;
   instance.on("style.load", () => {
     instance.getSource("area")?.setData(selectedArea);
+    filterRecreation(instance);
     updateRecreation();
   });
   instance.once("load", async () => {
@@ -287,7 +303,6 @@ function createMap() {
         "Обзорная карта · подробная карта недоступна";
     }
   });
-  instance.on("zoomend", refreshLabels);
   return instance;
 }
 const map = createMap();
@@ -295,41 +310,47 @@ const map = createMap();
 function refreshLabels() {
   for (const marker of labelMarkers.splice(0)) marker.remove();
   if (detailedMap) return;
-  const positions = [];
+  // Учитываем размеры меток, чтобы подпись не оказывалась под группой.
+  const positions = placeMarkers.map(marker => {
+    const {x, y} = map.project(marker.getLngLat());
+    return {x, y, w: 30, h: 30};
+  });
   function addLabel(name, lat, lng, sea = false) {
     const point = map.project([lng, lat]);
-    if (
-      positions.some(
-        (p) => Math.abs(p.x - point.x) < 80 && Math.abs(p.y - point.y) < 17,
-      )
-    )
-      return;
+    const w = name.length * 3.9 + 4;
+    const h = 11;
+    const offsets = sea ? [[-w, 0]] :
+      [[-w, 8], [w, 8], [0, 40], [0, -40], [-w - 30, 0], [w + 30, 0]];
+    const offset = offsets.find(([dx, dy]) => !positions.some(p =>
+      Math.abs(p.x - point.x - dx) < w + p.w && Math.abs(p.y - point.y - dy) < h + p.h
+    ));
+    if (!offset) return;
     const element = document.createElement("span");
     element.className = sea ? "maplabel sea" : "maplabel";
     element.textContent = name;
     const marker = new maplibregl.Marker({
       element,
-      anchor: "top-right",
-      offset: [5, 3],
+      offset,
     })
       .setLngLat([lng, lat])
       .addTo(map);
     labelMarkers.push(marker);
-    positions.push(point);
-  }
-  for (const cities of Object.values(CITIES)) {
-    for (const city of cities) addLabel(city.name, city.lat, city.lng);
+    positions.push({x: point.x + offset[0], y: point.y + offset[1], w, h});
   }
   addLabel("Чёрное море", 43.9, 36.6, true);
   addLabel("Азовское море", 46.1, 36.65, true);
-  addLabel("Каспийское море", 45.3, 49, true);
+  addLabel("Каспийское море", 44.5, 51, true);
+  for (const cities of Object.values(CITIES)) {
+    const limit = map.getZoom() < 6.5 ? 4 : cities.length;
+    for (const city of cities.slice(0, limit)) addLabel(city.name, city.lat, city.lng);
+  }
 }
 
 // Точки окружности получаем по расстоянию и азимуту на сфере.
 function cityBoundary(city) {
   const radians = Math.PI / 180;
   const latitude = city.lat * radians;
-  const distance = CITY_RADIUS_METERS / 6371008.8;
+  const distance = searchRadiusMeters() / 6371008.8;
   const ring = [];
   for (let degrees = 0; degrees < 360; degrees += 5) {
     const bearing = degrees * radians;
@@ -347,22 +368,33 @@ function cityBoundary(city) {
   return ring;
 }
 
+let currentBounds;
+function fitTerritory(duration = 550) {
+  if (!map || !currentBounds) return;
+  map.fitBounds(currentBounds, {
+    padding: {top: 84, bottom: 60, left: 36, right: 52},
+    maxZoom: 12, linear: true, duration,
+  });
+}
+
 function updateMapView(city, regionPoints, zoom) {
   if (!map) return;
   // Фильтры меняют высоту карточки после создания карты.
   map.resize();
   openPopup?.remove();
   for (const marker of placeMarkers.splice(0)) marker.remove();
+  if (!zoom) return;
   const ring = city && cityBoundary(city);
+  selectedCenter = city ? { type: "Point", coordinates: [city.lng, city.lat] } : null;
   selectedArea = ring ? { type: "Polygon", coordinates: [ring] } : emptyArea;
   map.getSource("area")?.setData(selectedArea);
-  if (zoom) {
-    const bounds = new maplibregl.LngLatBounds();
-    for (const coordinates of ring || regionPoints.map((p) => [p.lng, p.lat]))
-      bounds.extend(coordinates);
-    map.fitBounds(bounds, { padding: 32, maxZoom: 10, duration: 0 });
-  }
-  refreshLabels();
+  filterRecreation(map);
+  const bounds = new maplibregl.LngLatBounds();
+  for (const coordinates of ring || regionPoints.map((p) => [p.lng, p.lat]))
+    bounds.extend(coordinates);
+  const initial = !currentBounds;
+  currentBounds = bounds;
+  fitTerritory(initial ? 0 : 550);
 }
 
 function addPlaceMarker(place) {
@@ -388,11 +420,11 @@ function showPlace(place, focus = false) {
   if (!map) return;
   const at = [place.lng, place.lat];
   if (focus) {
-    el("map").scrollIntoView({ block: "center" });
-    map.jumpTo({ center: at, zoom: Math.max(16, map.getZoom()) });
+    el("atlas").scrollIntoView({ block: "start" });
+    map.easeTo({ center: at, zoom: Math.max(16, map.getZoom()), duration: 600 });
   }
   openPopup?.remove();
-  openPopup = new maplibregl.Popup({ offset: 14 })
+  openPopup = new maplibregl.Popup({ offset: 14, focusAfterOpen: !focus })
     .setLngLat(at)
     .setDOMContent(placeCard(place))
     .addTo(map);
@@ -416,20 +448,39 @@ function drawPlaceGroups() {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(place);
   }
+  // На обзорном масштабе объединяем близкие группы по обе стороны границы ячеек.
+  const clusters = [];
+  const spacing = map.getZoom() < 6.5 ? 76 : 45;
   for (const places of groups.values()) {
+    const box = new maplibregl.LngLatBounds();
+    for (const place of places) box.extend([place.lng, place.lat]);
+    const point = map.project(box.getCenter());
+    const neighbor = groupable && clusters.find(c => c.point.dist(point) < spacing);
+    if (neighbor) {
+      neighbor.places.push(...places);
+      neighbor.box.extend(box);
+      neighbor.point = map.project(neighbor.box.getCenter());
+    } else {
+      clusters.push({ places, point, box });
+    }
+  }
+  for (const {places, box} of clusters) {
     if (places.length === 1) {
       addPlaceMarker(places[0]);
       continue;
     }
     const button = document.createElement("button");
     button.className = "map-group";
+    const size = 32 + Math.min(20, Math.round(Math.log10(places.length) * 3) * 2);
+    button.style.setProperty("--size", size + "px");
     button.textContent = places.length;
+    const counts = new Map();
+    for (const p of places) counts.set(p.type, (counts.get(p.type) || 0) + 1);
+    button.title = [...counts].map(([key, n]) => kinds[key][0] + " — " + n).join("\n");
     button.setAttribute(
       "aria-label",
       "Приблизить группу объектов: " + places.length,
     );
-    const box = new maplibregl.LngLatBounds();
-    for (const place of places) box.extend([place.lng, place.lat]);
     button.onclick = () =>
       map.fitBounds(box, { padding: 48, maxZoom: 17, duration: 350 });
     placeMarkers.push(
@@ -438,5 +489,6 @@ function drawPlaceGroups() {
         .addTo(map),
     );
   }
+  refreshLabels();
 }
 if (map) map.on("moveend", drawPlaceGroups);

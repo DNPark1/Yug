@@ -1,6 +1,13 @@
+// Для индекса используем только annualFlow. tourism может описывать район или часть года.
 const SETTLEMENT_DATA = {
   "krasnodar": {
     "Краснодар": {
+      "annualFlow": {
+        "count": 1500000, "year": 2025, "unit": "чел.", "prefix": "около",
+        "note": "Предварительная оценка за полный год, включая однодневные визиты.",
+        "who": "Администрация Краснодара через РБК",
+        "url": "https://kuban.rbc.ru/krasnodar/freenews/695d0bdd9a7947dc233b9668"
+      },
       "type": "Город",
       "road": {
         "text": "Ремонт 15 городских дорог по краевой программе 2026 года.",
@@ -19,6 +26,12 @@ const SETTLEMENT_DATA = {
       }
     },
     "Сочи": {
+      "annualFlow": {
+        "count": 7930000, "year": 2025, "unit": "чел.", "prefix": "более",
+        "note": "Данные по городу-курорту Сочи. В расчёте использована нижняя граница оценки.",
+        "who": "Глава Сочи, «Ведомости Юг»",
+        "url": "https://south.vedomosti.ru/south/news/2026/05/26/1200033-stremitsya-chislo"
+      },
       "type": "Город",
       "environment": {
         "text": "Первый этап работ в парке 80-летия Краснодарского края.",
@@ -327,6 +340,11 @@ const SETTLEMENT_DATA = {
       "year": 2021
     },
     "Новороссийск": {
+      "annualFlow": {
+        "count": 1600000, "year": 2025, "unit": "чел.",
+        "who": "Глава Новороссийска через «Коммерсантъ»",
+        "url": "https://www.kommersant.ru/doc/8622404"
+      },
       "type": "Город",
       "road": {
         "text": "Участки ямочного ремонта в Новороссийске.",
@@ -804,6 +822,11 @@ const SETTLEMENT_DATA = {
   },
   "rostov": {
     "Ростов-на-Дону": {
+      "annualFlow": {
+        "count": 964400, "year": 2025, "unit": "чел.",
+        "who": "Департамент экономики Ростова-на-Дону, «Коммерсантъ»",
+        "url": "https://www.kommersant.ru/doc/8690773"
+      },
       "type": "Город",
       "tourism": {
         "text": "964,4 тыс. человек за 2025 год. Оценка департамента экономики города, опубликованная в мае 2026 года.",
@@ -820,6 +843,11 @@ const SETTLEMENT_DATA = {
       }
     },
     "Таганрог": {
+      "annualFlow": {
+        "count": 112000, "year": 2025, "unit": "поездок",
+        "who": "СберАналитика через «Блокнот Таганрог»",
+        "url": "https://bloknot-taganrog.ru/news/sotni-tysyach-turistov-posetili-taganrog-v-2025-go"
+      },
       "type": "Город",
       "majorRoadKm": 8,
       "source": "https://ru.wikipedia.org/wiki/Таганрог",
@@ -1288,6 +1316,11 @@ const SETTLEMENT_DATA = {
   },
   "volgograd": {
     "Волгоград": {
+      "annualFlow": {
+        "count": 1700000, "year": 2025, "unit": "чел.",
+        "who": "Администрация Волгограда",
+        "url": "https://volgadmin.ru/d/branches/smi/news/i30028"
+      },
       "type": "Город",
       "majorRoadKm": 1,
       "source": "https://ru.wikipedia.org/wiki/Волгоград",

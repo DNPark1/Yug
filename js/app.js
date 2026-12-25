@@ -2,19 +2,17 @@
 const el = (id) => document.getElementById(id);
 // Подпись, значок и цвет для каждого слоя карты.
 const kinds = {
-  hotel: ["Отели и другие средства размещения", "▦", "#7758cf"],
-  base: ["Базы отдыха и кемпинги", "⌂", "#dc7b3c"],
-  spring: ["Термальные источники", "≈", "#258aba"],
-  park: ["Охраняемые территории", "♠", "#308857"],
+  hotel: ["Отели и другие средства размещения", "#7450df"],
+  base: ["Базы отдыха и кемпинги", "#e47b1a"],
+  spring: ["Термальные источники", "#2085dc"],
+  park: ["Охраняемые территории", "#469535"],
 };
 const icon = (key, pin = false) =>
   '<span aria-hidden="true" class="symbol ' +
   (pin ? "placepin" : "") +
   '" style="--color:' +
-  kinds[key][2] +
-  '">' +
   kinds[key][1] +
-  "</span>";
+  '"><svg class="icon"><use href="#i-' + key + '"/></svg></span>';
 const regionSelect = el("region");
 const citySelect = el("city");
 regionSelect.add(new Option("Все регионы", ""));
@@ -24,7 +22,7 @@ for (const [key, [title]] of Object.entries(kinds)) {
     "beforeend",
     '<label class="layer">' +
       icon(key) +
-      title +
+      '<span>' + title + '</span><span class="layer-count" id="total-' + key + '"></span>' +
       '<input type="checkbox" checked value="' +
       key +
       '"></label>',
@@ -37,15 +35,24 @@ function updateCities() {
   CITIES[regionSelect.value].forEach(({ name }) =>
     citySelect.add(new Option(name, name)),
   );
+  const region = REGIONS.find(r => r.id === regionSelect.value);
+  citySelect.value = region.center || "";
 }
 const number = (value) => value.toLocaleString("ru-RU");
-// Сначала отбираем точки региона, затем применяем радиус города и выбранные слои.
+const objectForms = { one: "объект", few: "объекта", many: "объектов" };
+const plurals = new Intl.PluralRules("ru");
+const regionNames = new Map(REGIONS.map(region => [region.id, region.name]));
+function placeRegion(place) {
+  return regionNames.get(place.region) || place.region || "";
+}
+
 function placeCard(place) {
   const card = document.createElement("div");
   const title = document.createElement("strong");
   title.textContent = place.name;
   const note = document.createElement("p");
-  note.textContent = place.locationNote || kinds[place.type][0];
+  note.textContent = [placeRegion(place), place.locationNote || kinds[place.type][0]]
+    .filter(Boolean).join(" · ");
   const position = document.createElement("p");
   position.textContent = place.lat.toFixed(6) + ", " + place.lng.toFixed(6);
   card.append(title, note, position);
@@ -79,7 +86,7 @@ function drawCatalog() {
   list.replaceChildren();
   const query = el("catalog-query").value.trim().toLocaleLowerCase("ru");
   const matches = catalogPlaces.filter((p) =>
-    (p.name + " " + (p.locationNote || ""))
+    (p.name + " " + (p.locationNote || "") + " " + placeRegion(p))
       .toLocaleLowerCase("ru")
       .includes(query),
   );
@@ -90,7 +97,14 @@ function drawCatalog() {
       const button = document.createElement("button");
       button.className = "listbtn";
       button.innerHTML = icon(place.type);
-      button.append(document.createTextNode(place.name));
+      const label = document.createElement("span");
+      label.textContent = place.name;
+      if (citySelect.value) {
+        const region = document.createElement("small");
+        region.textContent = placeRegion(place);
+        label.append(document.createElement("br"), region);
+      }
+      button.append(label);
       button.disabled = !map;
       button.onclick = () => showPlace(place, true);
       list.append(button);
@@ -118,23 +132,28 @@ function render(zoom = true) {
   const city = cities.find((city) => city.name === citySelect.value);
   const center = city && new maplibregl.LngLat(city.lng, city.lat);
   const {regional, nearby, pending, audit} = territoryData(r, center);
-  renderAssessment(r, city, nearby, audit);
+  const counts = renderAssessment(r, city, nearby, audit);
+  for (const key of Object.keys(kinds)) {
+    const total = el("total-" + key);
+    total.hidden = !r;
+    total.textContent = number(counts[key]);
+  }
+  const radius = searchRadiusMeters() / 1000 + " км";
+  el("radius-note").textContent = city ? "По всему кругу, включая соседние регионы" :
+    r ? "Для поиска по радиусу выберите населённый пункт" : "Выберите регион для поиска по радиусу";
   const active = new Set(
     [...document.querySelectorAll("#layers input:checked")].map((x) => x.value),
   );
   const visible = nearby.filter((p) => active.has(p.type));
-  el("mapname").textContent = city?.name || r?.name || "Все регионы";
-  el("count").textContent =
-    "Точек на карте: " +
-    visible.length +
-    " из " +
-    nearby.length +
-    " в подборке";
+  el("mapname").textContent = city ? city.name + " · " + radius : r?.name || "Все регионы";
+  el("count").textContent = visible.length === nearby.length
+    ? number(visible.length) + " " + objectForms[plurals.select(visible.length)]
+    : "Объектов: " + number(visible.length) + " из " + number(nearby.length);
   el("catalog").replaceChildren();
   const list = document.createElement("div");
   list.id = "catalog-list";
   el("catalog").append(list);
-  updateMapView(city, [...regional, ...cities], zoom);
+  updateMapView(city, city ? [] : [...regional, ...cities], zoom);
   filteredPlaces = visible;
   drawPlaceGroups();
   catalogPlaces = visible;
@@ -158,6 +177,33 @@ function render(zoom = true) {
     "beforeend",
     '<p class="note">В карточке указано, к чему относятся координаты. Зелёный контур показывает парки, сады и зоны отдыха по OpenStreetMap. Для проверки участка нужны официальные границы и режим охраны.</p>',
   );
+  renderTraffic(r, city);
+}
+
+function renderTraffic(r, city) {
+  el("traffic-title").textContent = city ? "Турпоток · " + city.name : "Турпоток региона";
+  if (city) {
+    const box = el("traffic");
+    const {flow, traffic} = currentAssessment;
+    box.replaceChildren();
+    if (!flow) {
+      box.textContent = "Нет годовых данных для этого населённого пункта.";
+      const link = document.createElement("a");
+      link.href = "#assessment";
+      link.textContent = "Ввести свои данные";
+      box.append(" ", link);
+      return;
+    }
+    const value = document.createElement("strong");
+    value.textContent = traffic;
+    box.append(value, document.createElement("br"), flowSource(flow));
+    if (flow.note) {
+      const note = document.createElement("p");
+      note.textContent = flow.note;
+      box.append(note);
+    }
+    return;
+  }
   el("traffic").innerHTML = (r ? [r] : REGIONS).map((region) =>
     "<small>" +
     region.name +
@@ -188,9 +234,13 @@ regionSelect.onchange = () => {
   render();
 };
 citySelect.onchange = () => render();
+el("radius").onchange = () => {
+  if (citySelect.value) render();
+};
 el("layers").onchange = () => render(false);
 el("reset").onclick = () => {
   regionSelect.selectedIndex = 0;
+  el("radius").querySelector("input[checked]").checked = true;
   el("recreation-toggle").checked = true;
   el("recreation-toggle").dispatchEvent(new Event("change"));
   document.querySelectorAll("#layers input").forEach((i) => (i.checked = true));

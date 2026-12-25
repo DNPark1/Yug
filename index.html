@@ -3,73 +3,136 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f6f5ee" />
+    <meta name="theme-color" content="#ffffff" />
     <title>Юглокус — туристический атлас</title>
     <link rel="stylesheet" href="vendor/maplibre-gl.css" />
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></symbol>
+        <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20v-7m8 7V4m8 16V9" stroke-width="2.6"/></symbol>
+        <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5h1m-1 7h1m-1 7h1"/></symbol>
+        <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+        <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+        <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></symbol>
+        <symbol id="i-layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10q0 5-8 12-8-7-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+        <symbol id="i-hotel" viewBox="0 0 24 24"><path d="M2 19v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8M2 15h20M4 9V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M12 4v5"/></symbol>
+        <symbol id="i-base" viewBox="0 0 24 24"><path d="m2 20 12-17m-4 0 12 17H2m6 0 4-6 4 6"/></symbol>
+        <symbol id="i-spring" viewBox="0 0 24 24"><path d="M7 11c-4-4 3-5 0-8m5 8c-4-4 3-5 0-8m5 8c-4-4 3-5 0-8M3 15c4-4 6 4 11 0s5 2 7 0M3 20c4-4 6 4 11 0s5 2 7 0"/></symbol>
+        <symbol id="i-park" viewBox="0 0 24 24"><path d="M12 22c5-2 8-6 8-12V5l-8-3-8 3v5c0 6 3 10 8 12Z"/><path d="m9 12 2 2 4-5"/></symbol>
+        <symbol id="i-trees" viewBox="0 0 24 24"><path d="M10 2 4 11h3l-5 7h16l-5-7h3zM10 18v4m7-16 4 6h-2l3 5h-2"/></symbol>
+        <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+        <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></symbol>
+      </defs>
+    </svg>
     <header>
-      <div class="wrap bar">
-        <a class="brand" href="#atlas"><b class="logo">◩</b> Юглокус</a
-        ><span class="strap">Туристический атлас</span>
-        <nav>
-          <a href="#atlas">Карта</a><a href="#assessment">Анализ проекта</a>
-        </nav>
-      </div>
+      <a class="brand" href="#atlas">
+        <svg width="36" height="40" viewBox="0 0 36 40" aria-hidden="true">
+          <path fill="currentColor" d="M18 1C8 1 1 8 1 17c0 9 10 17 15 21q2 1.6 4 0c5-4 15-12 15-21C35 8 28 1 18 1Z"/>
+          <circle fill="white" cx="23" cy="11" r="3.1"/>
+          <path fill="white" d="m5 23 9-14 6 10 3-4 7 8h-7l-2-3-2 3-5-8-5 8z"/>
+        </svg>Юглокус
+      </a>
+      <nav aria-label="Разделы атласа">
+        <a href="#atlas" aria-current="location"><svg class="icon"><use href="#i-map"/></svg>Карта</a>
+        <a href="#assessment"><svg class="icon"><use href="#i-chart"/></svg>Анализ проекта</a>
+        <a href="#objects"><svg class="icon"><use href="#i-list"/></svg>Каталог</a>
+      </nav>
+      <button id="about"><svg class="icon"><use href="#i-info"/></svg>О проекте</button>
     </header>
-    <main class="wrap">
-      <section id="atlas">
-        <div class="over">ЮГ РОССИИ <i></i> ГЕОАТЛАС</div>
-        <h1>Юглокус</h1>
-        <p class="intro">
-          Изучайте турпоток, инфраструктуру и природные ограничения перед
-          выбором локации.
-        </p>
+    <dialog aria-labelledby="about-title">
+      <form method="dialog"><button aria-label="Закрыть"><svg class="icon"><use href="#i-close"/></svg></button></form>
+      <h2 id="about-title">Юглокус</h2>
+      <p>Туристический атлас юга России. Изучайте турпоток, инфраструктуру и природные ограничения перед выбором локации.</p>
+      <p>Выберите регион или населённый пункт. Числа на карте показывают количество объектов в группе. Нажмите на группу, чтобы приблизить карту, или на значок, чтобы открыть карточку объекта.</p>
+      <p>В разделе «Анализ проекта» можно сравнить территории и скачать отчёт. Оценка учитывает все категории независимо от включённых слоёв.</p>
+    </dialog>
+    <main>
+      <section id="atlas" aria-label="Туристический атлас юга России">
         <div class="dashboard">
-          <aside>
-            <h2>Фильтры карты</h2>
+          <aside id="filters">
+            <div class="row">
+              <h1><svg class="icon"><use href="#i-filter"/></svg>Фильтры</h1>
+              <button id="reset"><svg class="icon"><use href="#i-reset"/></svg>Сбросить</button>
+              <button id="close-filters" aria-label="Закрыть фильтры"><svg class="icon"><use href="#i-close"/></svg></button>
+            </div>
             <label for="region">Регион</label
             ><select id="region"></select
             ><label for="city">Населённый пункт</label
             ><select id="city"></select
-            ><small>При выборе населённого пункта — радиус 10 км от центра.</small>
-            <a class="analysis-link" href="#assessment">Анализ проекта ↓</a>
+            >
+            <fieldset id="radius" aria-describedby="radius-note">
+              <legend>Радиус поиска, км</legend>
+              <div class="radius-options">
+                <label><input type="radio" name="radius" value="5">5</label>
+                <label><input type="radio" name="radius" value="10" checked>10</label>
+                <label><input type="radio" name="radius" value="25">25</label>
+                <label><input type="radio" name="radius" value="50">50</label>
+                <label><input type="radio" name="radius" value="100">100</label>
+              </div>
+            </fieldset>
+            <small id="radius-note"></small>
             <hr />
-            <h3>Слои карты</h3>
+            <h2><svg class="icon"><use href="#i-layers"/></svg>Слои карты</h2>
             <div id="layers"></div>
             <label class="layer"
-              ><span class="park-outline" aria-hidden="true"></span>Парки и зоны
+              ><span class="symbol" style="--color:#079776"><svg class="icon"><use href="#i-trees"/></svg></span>Парки и зоны
               отдыха<input id="recreation-toggle" type="checkbox" checked
             /></label>
-            <button class="reset" id="reset">↺ &nbsp; Сбросить фильтры</button>
+            <a class="analysis-link" href="#assessment"><svg class="icon"><use href="#i-chart"/></svg>Анализ проекта<svg class="icon" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
           </aside>
           <div class="mapcard">
-            <div class="maptitle">
+            <a class="maptitle" href="#objects" title="Открыть список объектов">
+              <svg class="icon"><use href="#i-pin"/></svg>
               <div>
-                <span class="over">КАРТА МЕСТНОСТИ</span>
                 <h2 id="mapname"></h2>
+                <span id="count" aria-live="polite"></span>
               </div>
-              <span class="north">↑ N</span>
-            </div>
+            </a>
+            <button id="open-filters" aria-controls="filters" aria-expanded="false"><svg class="icon"><use href="#i-filter"/></svg>Фильтры</button>
+            <button id="expand" aria-label="Развернуть карту" title="Развернуть карту"><svg class="icon"><use href="#i-expand"/></svg></button>
+            <button id="recenter" aria-label="Показать выбранную территорию" title="Показать выбранную территорию"><svg class="icon"><use href="#i-target"/></svg></button>
+            <span class="north" title="Север">
+              N<svg width="16" height="19" viewBox="0 0 16 19" aria-hidden="true">
+                <path d="M8 0 1 19l7-5 7 5z" fill="currentColor"/><path d="M8 0v14l7 5z" fill="#989aad"/>
+              </svg>
+            </span>
             <div
               id="map"
               aria-label="Интерактивная карта туристических объектов"
             ></div>
             <div class="mapfoot">
-              <span class="live"></span
-              ><small id="map-source">Обзорная карта</small
-              ><span id="count" aria-live="polite"></span>
+              <small id="map-source">Обзорная карта</small>
             </div>
           </div>
         </div>
       </section>
       <article id="assessment">
         <div class="over">АНАЛИЗ ТЕРРИТОРИЙ</div>
-        <h2>Перспективность территории</h2>
+        <h2>Потенциал для открытия объекта размещения</h2>
         <p id="assessment-name"></p>
-        <div id="assessment-result"></div>
-        <details><summary>Как рассчитывается оценка</summary><p id="method">Учебный индекс показывает обеспеченность туристической инфраструктурой по каталогу. До 60 баллов даёт число объектов размещения (отели и базы, по 3 балла за объект), до 40 — разнообразие (по ⅓ от 40 за каждый представленный тип: отели, базы отдыха, термальные источники). Сумма округляется. Пороги и веса условны. При отсутствии таких объектов данных для оценки недостаточно. Индекс не учитывает доходность, сезонность и спрос. Охраняемые территории приведены отдельно для проверки ограничений.</p></details>
+        <div id="assessment-result" aria-live="polite"></div>
+        <form id="local-flow" hidden>
+          <label>Турпоток за год, чел.<input id="visitors" type="number" min="1" step="1" required placeholder="Число туристов"></label>
+          <label>Год<input id="flow-year" type="number" min="1900" required placeholder="ГГГГ"></label>
+          <button type="submit">Рассчитать</button>
+          <button type="button" id="clear-flow">Очистить</button>
+          <small>Введите данные только выбранного населённого пункта за полный год. Они сохраняются до перезагрузки страницы.</small>
+        </form>
+        <p id="limits" class="note">Индекс служит для предварительного отбора. Для населённого пункта берём его собственный турпоток. Радиус определяет охват конкурентов. Разные годы, подсчёт людей и поездок ограничивают сопоставимость оценок. Балл не прогнозирует прибыль.</p>
+        <details>
+          <summary>Как рассчитывается оценка</summary>
+          <div id="method">
+            <p>T — годовой турпоток выбранной территории в людях или поездках. Для населённого пункта используем только местные данные за полный год. В режиме «Весь регион» берём федеральную оценку поездок по региону, а при её отсутствии — региональную оценку числа туристов. В число конкурентов N входят отели, другие средства размещения, базы отдыха и кемпинги выбранной зоны независимо от включённых слоёв.</p>
+            <p><b>Регион.</b> Спрос D = T / (T + 2 000 000). Баланс спроса и предложения B = T / (T + 2 000 × N). Итог — 100 × √(D × B), с округлением до целого. Два миллиона в год и две тысячи на объект — условные ориентиры модели, при которых соответствующий коэффициент равен 0,5. Это не отраслевые нормативы.</p>
+            <p><b>Населённый пункт.</b> В формулах D и B используем турпоток населённого пункта и число объектов N в круге, включая соседние регионы. Для того же радиуса находим медиану M по населённым пунктам атласа с хотя бы одним объектом размещения. Местный коэффициент L = M / (M + N). Итог — 100 × √(D × (B + L) / 2). Турпоток города не измеряет посещаемость самого круга.</p>
+            <p>При отсутствии годового турпотока или объектов размещения оценку не выставляем. Неполный каталог может завысить балл. Термальные источники и охраняемые территории показаны отдельно. Ограничения конкретного участка нужно проверять отдельно.</p>
+          </div>
+        </details>
         <details><summary>Качество данных</summary><p id="audit"></p><p id="issues"></p></details>
         <h3>Сравнение территорий</h3>
         <p>Выберите регион или населённый пункт в <a href="#atlas">фильтрах карты</a> и добавьте его в таблицу. Для сравнения выберите следующую территорию того же масштаба.</p>
@@ -80,10 +143,10 @@
       <section class="below" id="analysis">
         <article>
           <div class="over">СПРОС</div>
-          <h2>Турпоток региона</h2>
+          <h2 id="traffic-title">Турпоток региона</h2>
           <div id="traffic"></div>
         </article>
-        <article>
+        <article id="objects">
           <div class="over">ИНФРАСТРУКТУРА</div>
           <h2>Объекты на карте</h2>
           <p class="note">
@@ -100,7 +163,7 @@
           ><input
             type="search"
             id="catalog-query"
-            placeholder="Название или адрес"
+            placeholder="Название, адрес или регион"
           />
           <div id="catalog"></div>
         </article>
@@ -113,16 +176,19 @@
         >
       </footer>
     </main>
+    <dialog id="drawer" aria-label="Фильтры карты"></dialog>
     <script src="vendor/maplibre-gl.js"></script>
     <script src="js/geography.js"></script>
     <script src="js/regions.js"></script>
     <script src="js/osm-places.js"></script>
     <script src="js/places.js"></script>
+    <script src="js/settlement-data.js"></script>
     <script src="js/landscape.js"></script>
     <script src="js/recreation.js"></script>
     <script src="js/boundaries.js"></script>
     <script src="js/map.js"></script>
     <script src="js/assessment.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/interface.js"></script>
   </body>
 </html>
